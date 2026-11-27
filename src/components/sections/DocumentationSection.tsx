@@ -1,10 +1,10 @@
 "use client";
 
 import { Star, Quote, UserCheck } from "lucide-react";
-import type { Testimonial } from "@/lib/db/schema";
+import type { KontenLanding } from "@/components/HomeClient";
 
 interface DocumentationSectionProps {
-  testimoni: Testimonial[];
+  testimoni: KontenLanding["testimoni"];
 }
 
 export default function DocumentationSection({ testimoni }: DocumentationSectionProps) {
@@ -43,7 +43,7 @@ export default function DocumentationSection({ testimoni }: DocumentationSection
                 </div>
 
                 <p className="text-sm text-slate-700 leading-relaxed italic mb-6 relative z-10">
-                  "{item.pesan}"
+                  &quot;{item.pesan}&quot;
                 </p>
               </div>
 

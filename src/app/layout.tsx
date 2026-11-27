@@ -3,12 +3,13 @@ import { Toaster } from "sonner";
 import PelacakKunjungan from "@/components/PelacakKunjungan";
 import PemulihChunk from "@/components/PemulihChunk";
 import { KUNCI_SIMPANAN } from "@/lib/aksesibilitas";
+import { SITE_DESCRIPTION, SITE_ORIGIN, SITE_TITLE } from "@/lib/site-identity";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "PESTA | Pelayanan Statistik Digital BPS Kabupaten Musi Rawas",
-  description:
-    "Portal Layanan Statistik Digital Resmi BPS Kabupaten Musi Rawas. Konsultasi Statistik Virtual (ViDCon), Layanan Permintaan Data, dan Pengaduan Publik.",
+  metadataBase: new URL(SITE_ORIGIN),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
   keywords: [
     "BPS Musi Rawas",
     "Pelayanan Statistik Digital",

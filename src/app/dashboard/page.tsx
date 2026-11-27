@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { keadaanFitur, metadataFitur, PitaPratayang } from "@/components/PratayangBelumTayang";
+import { DASHBOARD_PAGE } from "@/lib/site-identity";
 import { getDashboardCatalog, getDatasetDetail } from "@/lib/dashboard-data/queries";
 import DashboardOverview from "./DashboardOverview";
 import DashboardClient, { type DashboardInitialSelection } from "./DashboardClient";
@@ -15,7 +16,7 @@ export const dynamic = "force-dynamic";
  * cepat tanpa menghapus data atau riwayat publikasi.
  */
 export function generateMetadata(): Promise<Metadata> {
-  return metadataFitur("tampilan.dashboard", "Dashboard Data Strategis BPS Musi Rawas");
+  return metadataFitur("tampilan.dashboard", DASHBOARD_PAGE);
 }
 function single(value: string | string[] | undefined, max: number): string | undefined {
   const result = Array.isArray(value) ? value[0] : value;

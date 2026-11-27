@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Mail, Phone, Clock, ExternalLink } from "lucide-react";
+import { INFO_PAGES } from "@/lib/site-identity";
 
 export default function Footer() {
   return (
@@ -124,7 +125,10 @@ export default function Footer() {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} BPS Kabupaten Musi Rawas. All rights reserved.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+            {Object.values(INFO_PAGES).map(({ path, title }) => (
+              <Link key={path} href={path} className="text-slate-400 hover:text-slate-200 hover:underline">{title}</Link>
+            ))}
             <a
               href="https://musirawaskab.bps.go.id"
               target="_blank"

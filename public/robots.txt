@@ -1,0 +1,9 @@
+User-agent: *
+Content-Signal: search=yes, ai-train=no
+Disallow: /admin
+Disallow: /api/admin
+Disallow: /api/auth
+Disallow: /api/beregam
+Disallow: /api/track
+
+Sitemap: https://bpskabmusirawas.com/sitemap.xml

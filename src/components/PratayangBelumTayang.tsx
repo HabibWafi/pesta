@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { getAdminSession } from "@/lib/auth";
 import { ambilPengaturan, aktif } from "@/lib/content/settings";
 import { EyeOff } from "lucide-react";
@@ -60,9 +61,9 @@ export async function keadaanFitur(kunci: KunciFitur): Promise<KeadaanFitur> {
  * pencarian. `noindex` menutup celah itu secara eksplisit, tidak
  * menggantungkan diri pada tebakan mesin pencari soal "soft 404".
  */
-export async function metadataFitur(kunci: KunciFitur, judul: string) {
+export async function metadataFitur(kunci: KunciFitur, halaman: { title: string; description: string; path: string }): Promise<Metadata> {
   const pengaturan = await ambilPengaturan();
-  if (aktif(pengaturan[kunci])) return { title: judul };
+  if (aktif(pengaturan[kunci])) return { title: halaman.title, description: halaman.description, alternates: { canonical: halaman.path } };
 
   // Petugas yang sedang login memperoleh judul pratayang yang jujur. Isi
   // halaman sebelumnya sudah dapat dilihat petugas, tetapi judul tab tetap
@@ -70,7 +71,7 @@ export async function metadataFitur(kunci: KunciFitur, judul: string) {
   // Tetap noindex karena fitur ini belum diterbitkan untuk warga.
   if (await getAdminSession()) {
     return {
-      title: `Pratayang - ${judul}`,
+      title: `Pratayang - ${halaman.title}`,
       robots: { index: false, follow: false, nocache: true },
     };
   }

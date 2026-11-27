@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import HomeClient from "@/components/HomeClient";
+import AlatPublikWeb from "@/components/AlatPublikWeb";
 import { ambilPengaturan, ambilTestimoni, ambilFaq, aktif } from "@/lib/content";
 import { komponenWib } from "@/lib/waktu";
+import { BPS_PORTAL, CONTACT_EMAIL, CONTACT_PHONE, ORGANIZATION_NAME, PUBLIC_SERVICES, SITE_DESCRIPTION, SITE_NAME, SITE_ORIGIN } from "@/lib/site-identity";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Status fitur berasal dari database dan dapat berubah dari panel admin.
 // Render per permintaan mencegah HTML halaman utama lama menahan navigasi
@@ -27,12 +32,66 @@ export default async function Home() {
     ambilFaq(),
   ]);
 
+  const organisasi = `${SITE_ORIGIN}/#organisasi`;
+  const situs = `${SITE_ORIGIN}/#situs`;
+  const graph = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["Organization", "GovernmentOrganization"],
+        "@id": organisasi,
+        name: ORGANIZATION_NAME,
+        alternateName: "BPS Kabupaten Musi Rawas",
+        url: BPS_PORTAL,
+        email: CONTACT_EMAIL,
+        telephone: CONTACT_PHONE,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Kompleks Perkantoran Pemkab Musi Rawas, Kawasan Agropolitan",
+          addressLocality: "Muara Beliti",
+          addressRegion: "Sumatera Selatan",
+          addressCountry: "ID",
+        },
+        sameAs: [BPS_PORTAL, "https://www.instagram.com/bpskabmusirawas/"],
+      },
+      { "@type": "WebSite", "@id": situs, name: SITE_NAME, url: `${SITE_ORIGIN}/`, inLanguage: "id", publisher: { "@id": organisasi } },
+      { "@type": "WebPage", "@id": `${SITE_ORIGIN}/#beranda`, url: `${SITE_ORIGIN}/`, name: SITE_NAME, description: SITE_DESCRIPTION, inLanguage: "id", isPartOf: { "@id": situs }, about: { "@id": organisasi } },
+      ...PUBLIC_SERVICES.map(({ id, title, description, path }) => ({
+        "@type": "GovernmentService",
+        "@id": `${SITE_ORIGIN}/#layanan-${id}`,
+        name: title,
+        description,
+        url: `${SITE_ORIGIN}${path}`,
+        provider: { "@id": organisasi },
+        areaServed: "Kabupaten Musi Rawas",
+      })),
+    ],
+  };
+
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, "\\u003c") }} />
+    <AlatPublikWeb />
     <HomeClient
       konten={{
-        pengaturan,
-        testimoni,
-        faq,
+        pengaturan: {
+          "kontak.alamat": pengaturan["kontak.alamat"],
+          "kontak.email": pengaturan["kontak.email"],
+          "kontak.telepon": pengaturan["kontak.telepon"],
+          "kontak.jam_layanan": pengaturan["kontak.jam_layanan"],
+          "peta.lat": pengaturan["peta.lat"],
+          "peta.lng": pengaturan["peta.lng"],
+          "peta.zoom": pengaturan["peta.zoom"],
+          "peta.judul": pengaturan["peta.judul"],
+          "peta.jenis": pengaturan["peta.jenis"],
+          "istilah.aduan_tab": pengaturan["istilah.aduan_tab"],
+          "istilah.aduan_kartu": pengaturan["istilah.aduan_kartu"],
+          "istilah.aduan_judul": pengaturan["istilah.aduan_judul"],
+          "istilah.aduan_tombol": pengaturan["istilah.aduan_tombol"],
+          "istilah.aduan_sukses": pengaturan["istilah.aduan_sukses"],
+        },
+        testimoni: testimoni.map(({ nama, peran, instansi, pesan, rating }) => ({ nama, peran, instansi, pesan, rating })),
+        faq: faq.map(({ id, pertanyaan, jawaban }) => ({ id, pertanyaan, jawaban })),
         tampilTestimoni: aktif(pengaturan["tampilan.testimoni"]),
         tampilFaq: aktif(pengaturan["tampilan.faq"]),
         tampilPeta: aktif(pengaturan["tampilan.peta"]),
@@ -56,5 +115,6 @@ export default async function Home() {
         tahunSkd: komponenWib().tahun,
       }}
     />
+    </>
   );
 }

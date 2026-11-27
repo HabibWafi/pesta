@@ -7,7 +7,7 @@ import HeroSection from "@/components/sections/HeroSection";
 import ServicesSection from "@/components/sections/ServicesSection";
 import Footer from "@/components/layout/Footer";
 import type { Faq, Testimonial } from "@/lib/db/schema";
-import type { Pengaturan } from "@/lib/content";
+import type { KunciSetting, Pengaturan } from "@/lib/content";
 
 /**
  * Bagian yang dimuat belakangan.
@@ -46,10 +46,12 @@ const AccessibilityWidget = dynamic(() => import("@/components/AccessibilityWidg
   ssr: false,
 });
 
+export type PengaturanLanding = Pick<Pengaturan, Exclude<KunciSetting, "kontak.whatsapp" | `tampilan.${string}` | `vidcon.${string}`>>;
+
 export interface KontenLanding {
-  pengaturan: Pengaturan;
-  testimoni: Testimonial[];
-  faq: Faq[];
+  pengaturan: PengaturanLanding;
+  testimoni: Pick<Testimonial, "nama" | "peran" | "instansi" | "pesan" | "rating">[];
+  faq: Pick<Faq, "id" | "pertanyaan" | "jawaban">[];
   tampilTestimoni: boolean;
   tampilFaq: boolean;
   tampilPeta: boolean;

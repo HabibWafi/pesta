@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { contactSchema, type ContactFormData } from "@/lib/schemas/contact";
 import PetaLokasi from "@/components/ui/PetaLokasi";
-import type { Pengaturan } from "@/lib/content";
+import type { PengaturanLanding } from "@/components/HomeClient";
 import { 
   Send, 
   MapPin, 
@@ -21,7 +21,7 @@ import {
 
 interface ContactSectionProps {
   onOpenPengaduan?: () => void;
-  pengaturan: Pengaturan;
+  pengaturan: PengaturanLanding;
   tampilPeta: boolean;
   googleMapsKey: string;
 }
@@ -58,9 +58,9 @@ export default function ContactSection({
         description: `Terima kasih Sdr/i ${data.nama}. Tim BPS Musi Rawas akan merespon via email ${data.email}.`,
       });
       reset();
-    } catch (err: any) {
+    } catch (err) {
       toast.error("Gagal Mengirim Pesan", {
-        description: err.message || "Terjadi kendala jaringan.",
+        description: (err instanceof Error && err.message) || "Terjadi kendala jaringan.",
       });
     }
   };

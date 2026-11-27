@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
-import type { Faq } from "@/lib/db/schema";
+import type { KontenLanding } from "@/components/HomeClient";
 
 interface FaqSectionProps {
-  faq: Faq[];
+  faq: KontenLanding["faq"];
 }
 
 export default function FaqSection({ faq }: FaqSectionProps) {

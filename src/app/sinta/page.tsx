@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { keadaanFitur, metadataFitur, PitaPratayang } from "@/components/PratayangBelumTayang";
+import { SINTA_PAGE } from "@/lib/site-identity";
 import SintaClient from "./SintaClient";
 
 // Sama seperti Dashboard, akses pratayang bergantung pada cookie admin dan
@@ -16,7 +17,7 @@ export const dynamic = "force-dynamic";
  * bergantung pada JavaScript yang berjalan di peramban warga.
  */
 export function generateMetadata(): Promise<Metadata> {
-  return metadataFitur("tampilan.sinta", "Sinta - Asisten Digital BPS Musi Rawas");
+  return metadataFitur("tampilan.sinta", SINTA_PAGE);
 }
 
 export default async function SintaPage() {

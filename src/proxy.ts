@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyAdminToken, getAdminTokenCookieName } from "@/lib/auth";
+import { SITE_LINK_HEADER } from "@/lib/site-identity";
 
 /**
  * Menjaga seluruh halaman admin di sisi SERVER.
@@ -19,8 +20,22 @@ import { verifyAdminToken, getAdminTokenCookieName } from "@/lib/auth";
  * sudah ditandai usang.
  */
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/", "/admin/:path*"],
 };
+
+function mintaMarkdown(accept: string): boolean {
+  const jenis = accept.split(",").map((bagian, urutan) => {
+    const [tipe, ...parameter] = bagian.trim().toLowerCase().split(";");
+    const q = parameter.find((item) => /^\s*q\s*=/.test(item));
+    const nilai = q === undefined ? 1 : Number(q.slice(q.indexOf("=") + 1));
+    return { tipe: tipe.trim(), nilai: nilai >= 0 && nilai <= 1 ? nilai : 0, urutan };
+  });
+  const markdown = jenis.find(({ tipe }) => tipe === "text/markdown");
+  const html = jenis.find(({ tipe }) => tipe === "text/html")
+    ?? jenis.find(({ tipe }) => tipe === "text/*")
+    ?? jenis.find(({ tipe }) => tipe === "*/*");
+  return !!markdown && markdown.nilai > 0 && (!html || markdown.nilai > html.nilai || (markdown.nilai === html.nilai && markdown.urutan < html.urutan));
+}
 
 /**
  * Proxy selalu berjalan di runtime Node.js dan tidak menerima ekspor
@@ -45,11 +60,21 @@ export const config = {
 function tanpaCache(res: NextResponse): NextResponse {
   res.headers.set("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
   res.headers.set("Pragma", "no-cache");
+  res.headers.set("X-Robots-Tag", "noindex, nofollow");
   return res;
 }
 
 export default function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
+
+  if (pathname === "/") {
+    const respons = (req.method === "GET" || req.method === "HEAD") && !req.headers.has("rsc") && mintaMarkdown(req.headers.get("accept") ?? "")
+      ? NextResponse.rewrite(new URL("/index.md", req.url))
+      : NextResponse.next();
+    respons.headers.append("Vary", "Accept");
+    respons.headers.set("Link", SITE_LINK_HEADER);
+    return respons;
+  }
 
   const token = req.cookies.get(getAdminTokenCookieName())?.value;
   const sesi = token ? verifyAdminToken(token) : null;
