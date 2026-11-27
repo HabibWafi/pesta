@@ -115,7 +115,7 @@ export default function HomeClient({ konten }: { konten: KontenLanding }) {
       </main>
 
       <AccessibilityWidget />
-      <Footer />
+      <Footer tampilDashboard={konten.tampilDashboard} />
 
       {/*
         Dipasang hanya saat terbuka, bukan sekadar disembunyikan.

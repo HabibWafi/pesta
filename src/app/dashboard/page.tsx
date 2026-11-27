@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { keadaanFitur, metadataFitur, PitaPratayang } from "@/components/PratayangBelumTayang";
 import { DASHBOARD_PAGE } from "@/lib/site-identity";
 import { getDashboardCatalog, getDatasetDetail } from "@/lib/dashboard-data/queries";
+import { MAX_QUERY_LENGTH } from "@/lib/mcp-tools";
 import DashboardOverview from "./DashboardOverview";
 import DashboardClient, { type DashboardInitialSelection } from "./DashboardClient";
 
@@ -57,6 +58,7 @@ export default async function DashboardPage({
   const allowedAreaLevels = new Set(["kabupaten", "kecamatan", "desa"]);
   const initialSelection: DashboardInitialSelection = {
     slug: single(rawParams.dataset, 120),
+    search: single(rawParams.q, MAX_QUERY_LENGTH)?.trim(),
     period: single(rawParams.period, 40),
     areaLevel: areaLevel && allowedAreaLevels.has(areaLevel) ? areaLevel : undefined,
     areaCode: single(rawParams.areaCode, 30),

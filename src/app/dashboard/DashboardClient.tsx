@@ -18,6 +18,7 @@ type GeoCollection = { type: "FeatureCollection"; features: GeoFeature[] };
 
 export interface DashboardInitialSelection {
   slug?: string;
+  search?: string;
   period?: string;
   areaLevel?: string;
   areaCode?: string;
@@ -26,6 +27,10 @@ export interface DashboardInitialSelection {
 }
 
 const EMPTY_INITIAL_SELECTION: DashboardInitialSelection = {};
+
+function matchSearch(item: DatasetRingkas, search: string) {
+  return `${item.nama} ${item.tema} ${item.kode}`.toLocaleLowerCase("id").includes(search.toLocaleLowerCase("id"));
+}
 
 const visualLabels = {
   number: "Angka",
@@ -128,8 +133,12 @@ export default function DashboardClient({
   const requestedSlug = initialDatasets.some((item) => item.slug === initialSelection.slug)
     ? initialSelection.slug
     : undefined;
-  const initialSlug = requestedSlug ?? [...initialDatasets].filter((item) => item.isFeatured && item.latestPeriod).sort((a, b) => a.featuredOrder - b.featuredOrder)[0]?.slug ?? initialDatasets.find((item) => item.latestPeriod)?.slug ?? initialDatasets[0]?.slug ?? "";
-  const [search, setSearch] = useState("");
+  const initialSearch = initialSelection.search ?? "";
+  const [search, setSearch] = useState(initialSearch);
+  const initialResults = initialSearch
+    ? initialDatasets.filter((item) => matchSearch(item, initialSearch))
+    : initialDatasets;
+  const initialSlug = requestedSlug ?? initialResults.filter((item) => item.isFeatured && item.latestPeriod).sort((a, b) => a.featuredOrder - b.featuredOrder)[0]?.slug ?? initialResults.find((item) => item.latestPeriod)?.slug ?? initialResults[0]?.slug ?? "";
   const [theme, setTheme] = useState("Semua tema");
   const [selectedSlug, setSelectedSlug] = useState(initialSlug);
   const [detail, setDetail] = useState<DatasetDetail | null>(null);
@@ -146,7 +155,7 @@ export default function DashboardClient({
   const firstLoad = useRef(true);
 
   const themes = useMemo(() => ["Semua tema", ...new Set(initialDatasets.map((item) => item.tema))], [initialDatasets]);
-  const datasets = useMemo(() => initialDatasets.filter((item) => (theme === "Semua tema" || item.tema === theme) && `${item.nama} ${item.tema}`.toLowerCase().includes(search.toLowerCase())), [initialDatasets, search, theme]);
+  const datasets = useMemo(() => initialDatasets.filter((item) => (theme === "Semua tema" || item.tema === theme) && matchSearch(item, search)), [initialDatasets, search, theme]);
   const featured = useMemo(() => initialDatasets.filter((item) => item.isFeatured && item.latestValue !== null).sort((a, b) => a.featuredOrder - b.featuredOrder).slice(0, 4), [initialDatasets]);
 
   useEffect(() => {
@@ -225,7 +234,7 @@ export default function DashboardClient({
         <section className="min-w-0 rounded-2xl border border-[#e2e8f0] bg-[#ffffff] shadow-sm p-4 sm:p-6">
           <p className="sr-only" role="status" aria-live="polite">{shareMessage || (loading ? "Memuat data terverifikasi." : detail ? `${rows.length} observasi ditampilkan.` : error ?? "Tidak ada dataset yang ditampilkan.")}</p>
           {loading && <p className="flex items-center justify-center gap-2 py-28 text-[#64748b]"><LoaderCircle className="h-5 w-5 animate-spin" /> Memuat data terverifikasi…</p>}
-          {!loading && !detail && <div className="py-28 text-center"><BarChart3 className="mx-auto mb-3 h-10 w-10 text-[#475569]" /><p className="font-semibold">{error ?? (initialLoadError ? "Katalog indikator belum dapat dimuat." : initialDatasets.length ? "Dataset belum dapat ditampilkan." : "Belum ada dataset terpublikasi.")}</p><p className="mt-2 text-sm text-[#64748b]">Nilai tidak diganti dengan perkiraan.</p>{(error || initialLoadError) && <button onClick={() => { if (initialLoadError) { window.location.reload(); return; } setLoading(true); setError(null); setReloadKey((value) => value + 1); }} className="mt-4 min-h-11 rounded-xl border border-[#0284c7] px-4 py-2 text-sm font-bold text-[#0369a1]">Coba lagi</button>}</div>}
+          {!loading && !detail && <div className="py-28 text-center"><BarChart3 className="mx-auto mb-3 h-10 w-10 text-[#475569]" /><p className="font-semibold">{error ?? (initialLoadError ? "Katalog indikator belum dapat dimuat." : search && !datasets.length ? "Tidak ada indikator yang cocok." : initialDatasets.length ? "Pilih indikator untuk menampilkan data." : "Belum ada dataset terpublikasi.")}</p>{(error || initialLoadError) && <button onClick={() => { if (initialLoadError) { window.location.reload(); return; } setLoading(true); setError(null); setReloadKey((value) => value + 1); }} className="mt-4 min-h-11 rounded-xl border border-[#0284c7] px-4 py-2 text-sm font-bold text-[#0369a1]">Coba lagi</button>}</div>}
           {!loading && detail && <><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-wider text-[#0369a1]">{detail.dataset.tema}</p><h2 className="mt-1 text-2xl font-black">{detail.dataset.nama}</h2>{detail.dataset.definisi && <p className="mt-2 max-w-3xl text-sm leading-6 text-[#64748b]">{detail.dataset.definisi}</p>}</div><div className="flex flex-wrap gap-2"><button onClick={() => void copyViewLink()} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#cbd5e1] px-3 py-2 text-sm font-semibold hover:border-[#0284c7]"><Copy className="h-4 w-4" /> Salin tautan</button><a href={`/api/data/datasets/${detail.dataset.slug}/csv${csvParams.size ? `?${csvParams}` : ""}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#cbd5e1] px-3 py-2 text-sm font-semibold hover:border-[#0284c7]"><Download className="h-4 w-4" /> CSV</a></div></div>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4"><label className="text-xs text-[#64748b]">Periode<select value={period} onChange={(event) => setPeriod(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-[#cbd5e1] bg-[#f5f8fc] p-2 text-sm text-[#0f172a]"><option value="">Semua periode</option>{detail.periods.map((item) => <option key={item.kode} value={item.kode}>{item.label}</option>)}</select></label><label className="text-xs text-[#64748b]">Level wilayah<select value={level} onChange={(event) => { setLevel(event.target.value); setArea(""); setMapParent(null); }} className="mt-1 block min-h-11 w-full rounded-lg border border-[#cbd5e1] bg-[#f5f8fc] p-2 text-sm text-[#0f172a]"><option value="">Semua level</option>{detail.dataset.levels.map((item) => <option key={item} value={item}>{item}</option>)}</select></label><label className="text-xs text-[#64748b]">Wilayah<select value={area} onChange={(event) => setArea(event.target.value)} className="mt-1 block min-h-11 w-full rounded-lg border border-[#cbd5e1] bg-[#f5f8fc] p-2 text-sm text-[#0f172a]"><option value="">Semua wilayah</option>{detail.areas.filter((item) => !level || item.level === level).map((item) => <option key={`${item.level}-${item.kode}`} value={item.kode}>{item.nama}</option>)}</select></label>{Object.entries(detail.dimensionOptions).map(([key, options]) => <label key={key} className="text-xs text-[#64748b]">{key}<select value={dimensions[key] ?? ""} onChange={(event) => setDimensions((old) => ({ ...old, [key]: event.target.value }))} className="mt-1 block min-h-11 w-full rounded-lg border border-[#cbd5e1] bg-[#f5f8fc] p-2 text-sm text-[#0f172a]"><option value="">Semua</option>{options.map((option) => <option key={option}>{option}</option>)}</select></label>)}</div>
             <div className="mt-4 flex justify-end"><button onClick={resetFilters} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold text-[#475569] hover:bg-[#f1f5f9]"><RotateCcw className="h-4 w-4" /> Atur ulang filter</button></div>

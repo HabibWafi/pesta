@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Mail, Phone, Clock, ExternalLink } from "lucide-react";
+import { FormCariData } from "@/components/AlatPublikWeb";
 import { INFO_PAGES } from "@/lib/site-identity";
 
-export default function Footer() {
+export default function Footer({ tampilDashboard }: { tampilDashboard: boolean }) {
   return (
     <footer className="bg-slate-900 text-slate-300 pt-16 pb-12 border-t border-slate-800 relative overflow-hidden">
       {/* Subtle Background Glow */}
@@ -77,6 +78,7 @@ export default function Footer() {
                 </a>
               </li>
             </ul>
+            {tampilDashboard && <FormCariData />}
           </div>
 
           {/* Operational Hours */}

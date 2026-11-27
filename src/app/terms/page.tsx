@@ -19,7 +19,7 @@ export default function Ketentuan() {
       </section>
       <section>
         <h2 className="font-bold text-slate-900">Pertanyaan tentang penggunaan situs</h2>
-        <p>Hubungi <Link className="font-semibold text-indigo-700 underline" href="/kontak">petugas PST</Link> untuk pertanyaan tentang penggunaan layanan, informasi yang Anda kirimkan, atau rujukan ke ketentuan yang berlaku. Kebijakan diseminasi dapat ditemukan melalui <a className="font-semibold text-indigo-700 underline" href={BPS_PORTAL}>portal resmi BPS Kabupaten Musi Rawas</a>.</p>
+        <p>Hubungi <Link className="font-semibold text-indigo-700 underline" href={INFO_PAGES.kontak.path}>petugas PST</Link> untuk pertanyaan tentang penggunaan layanan, informasi yang Anda kirimkan, atau rujukan ke ketentuan yang berlaku. Kebijakan diseminasi dapat ditemukan melalui <a className="font-semibold text-indigo-700 underline" href={BPS_PORTAL}>portal resmi BPS Kabupaten Musi Rawas</a>.</p>
       </section>
     </HalamanInformasi>
   );

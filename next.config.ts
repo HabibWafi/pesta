@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { INFO_PAGES } from "./src/lib/site-identity";
 
 /**
  * Konfigurasi Next.js.
@@ -21,6 +22,14 @@ const nextConfig: NextConfig = {
      * per-ikon, sehingga yang terkirim hanya ikon yang benar-benar dipakai.
      */
     optimizePackageImports: ["lucide-react"],
+  },
+
+  async redirects() {
+    return Object.entries(INFO_PAGES).map(([nama, { path }]) => ({
+      source: `/${nama}`,
+      destination: path,
+      permanent: true,
+    }));
   },
 
   async headers() {

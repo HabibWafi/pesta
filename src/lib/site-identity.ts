@@ -10,9 +10,9 @@ export const CONTACT_PHONE = "+627337432008";
 export const SITE_LINK_HEADER = `<${SITE_ORIGIN}/index.md>; rel="alternate"; type="text/markdown", <${SITE_ORIGIN}/llms.txt>; rel="describedby"; type="text/plain"`;
 
 export const INFO_PAGES = {
-  tentang: { path: "/tentang", title: "Tentang PeSTa", description: "Kenali portal pelayanan statistik digital BPS Kabupaten Musi Rawas dan layanan yang tersedia." },
-  kontak: { path: "/kontak", title: "Kontak PST", description: "Alamat, email, telepon, dan jam layanan Pelayanan Statistik Terpadu BPS Kabupaten Musi Rawas." },
-  ketentuan: { path: "/ketentuan", title: "Ketentuan penggunaan", description: "Panduan penggunaan layanan, pengutipan data BPS, dan pengiriman informasi melalui PeSTa." },
+  tentang: { path: "/about", title: "Tentang PeSTa", description: "Kenali portal pelayanan statistik digital BPS Kabupaten Musi Rawas dan layanan yang tersedia." },
+  kontak: { path: "/contact", title: "Kontak PST", description: "Alamat, email, telepon, dan jam layanan Pelayanan Statistik Terpadu BPS Kabupaten Musi Rawas." },
+  ketentuan: { path: "/terms", title: "Ketentuan penggunaan", description: "Panduan penggunaan layanan, pengutipan data BPS, dan pengiriman informasi melalui PeSTa." },
 } as const;
 
 export const HOME_PAGE = { path: "/", title: SITE_NAME, description: SITE_DESCRIPTION };
