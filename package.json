@@ -63,7 +63,10 @@
   },
   "overrides": {
     "@esbuild-kit/core-utils": {
-      "esbuild": "0.25.12"
+      "esbuild": "0.28.1"
+    },
+    "drizzle-kit": {
+      "esbuild": "0.28.1"
     }
   }
 }
