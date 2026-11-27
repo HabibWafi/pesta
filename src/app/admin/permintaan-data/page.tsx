@@ -24,12 +24,16 @@ import { toast } from "sonner";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import type { PermintaanData } from "@/lib/db/schema";
 import { FORMAT_DATA_LABEL, type FormatData } from "@/lib/schemas/permintaan-data";
+import { formatWib } from "@/lib/waktu";
 
-type SortField = "nama" | "jenisData" | "status";
+type SortField = "nama" | "jenisData" | "createdAt" | "status";
 type SortOrder = "asc" | "desc";
 
-/** Bentuk yang benar-benar dikirim API - tanpa lampiranData (BLOB), lihat route.ts. */
-type BarisPermintaanData = Omit<PermintaanData, "lampiranData">;
+/** API mengirim tanggal sebagai string ISO dan mengambil BLOB lewat rute terpisah. */
+type BarisPermintaanData = Omit<PermintaanData, "lampiranData" | "createdAt" | "updatedAt"> & {
+  createdAt: string;
+  updatedAt: string;
+};
 
 export default function AdminPermintaanDataPage() {
   const [items, setItems] = useState<BarisPermintaanData[]>([]);
@@ -198,17 +202,22 @@ export default function AdminPermintaanDataPage() {
 
   const renderSortHeader = (label: string, field: SortField, className = "") => (
     <th
-      onClick={() => handleSort(field)}
-      className={`p-3.5 cursor-pointer select-none hover:bg-slate-100/80 dark:hover:bg-slate-800/80 transition-colors ${className}`}
+      scope="col"
+      aria-sort={sortField === field ? (sortOrder === "asc" ? "ascending" : "descending") : undefined}
+      className={className}
     >
-      <div className="flex items-center gap-1 font-extrabold text-slate-900 dark:text-white uppercase text-[11px]">
+      <button
+        type="button"
+        onClick={() => handleSort(field)}
+        className="flex w-full cursor-pointer select-none items-center gap-1 p-3.5 text-left text-[11px] font-extrabold uppercase text-slate-900 transition-colors hover:bg-slate-100/80 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-indigo-500 dark:text-white dark:hover:bg-slate-800/80"
+      >
         <span>{label}</span>
         {sortField === field ? (
-          sortOrder === "asc" ? <ArrowUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" /> : <ArrowDown className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+          sortOrder === "asc" ? <ArrowUp aria-hidden className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" /> : <ArrowDown aria-hidden className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
         ) : (
-          <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 opacity-60 shrink-0" />
+          <ArrowUpDown aria-hidden className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 opacity-60 shrink-0" />
         )}
-      </div>
+      </button>
     </th>
   );
 
@@ -277,26 +286,27 @@ export default function AdminPermintaanDataPage() {
 
       <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-md overflow-hidden">
         <div className="w-full overflow-x-auto">
-          <table className="w-full text-left text-xs table-fixed border-collapse min-w-[700px]">
+          <table className="w-full text-left text-xs table-fixed border-collapse min-w-[900px]">
             <thead className="bg-slate-50 dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white">
               <tr>
-                {renderSortHeader("Pemohon", "nama", "w-[24%]")}
-                {renderSortHeader("Data yang Diminta", "jenisData", "w-[38%]")}
-                <th className="p-3.5 w-[15%] font-extrabold uppercase text-slate-900 dark:text-white text-[11px]">Format</th>
-                {renderSortHeader("Status", "status", "w-[11%]")}
-                <th className="p-3.5 text-right w-[12%] font-extrabold uppercase text-slate-900 dark:text-white text-[11px]">Aksi</th>
+                {renderSortHeader("Pemohon", "nama", "w-[22%]")}
+                {renderSortHeader("Data yang Diminta", "jenisData", "w-[32%]")}
+                {renderSortHeader("Tanggal Masuk", "createdAt", "w-[16%]")}
+                <th scope="col" className="p-3.5 w-[12%] font-extrabold uppercase text-slate-900 dark:text-white text-[11px]">Format</th>
+                {renderSortHeader("Status", "status", "w-[9%]")}
+                <th scope="col" className="p-3.5 text-right w-[9%] font-extrabold uppercase text-slate-900 dark:text-white text-[11px]">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-slate-400 dark:text-slate-500">
+                  <td colSpan={6} className="p-8 text-center text-slate-400 dark:text-slate-500">
                     Memuat daftar permintaan...
                   </td>
                 </tr>
               ) : paginatedItems.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-slate-400 dark:text-slate-500">
+                  <td colSpan={6} className="p-8 text-center text-slate-400 dark:text-slate-500">
                     Belum ada permintaan data.
                   </td>
                 </tr>
@@ -335,6 +345,10 @@ export default function AdminPermintaanDataPage() {
                       <p className="text-slate-600 dark:text-slate-300 text-[11px] line-clamp-2 leading-relaxed break-words">
                         {item.keperluan}
                       </p>
+                    </td>
+
+                    <td className="whitespace-nowrap p-3.5 text-slate-700 dark:text-slate-200">
+                      <time dateTime={item.createdAt} title="Waktu Indonesia Barat">{formatWib(item.createdAt)}</time>
                     </td>
 
                     <td className="p-3.5 overflow-hidden">
@@ -435,6 +449,7 @@ export default function AdminPermintaanDataPage() {
 
             <div className="text-xs space-y-1 text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/80 p-3 rounded-2xl border border-slate-200 dark:border-slate-700">
               <p><strong className="text-slate-900 dark:text-white">Pemohon:</strong> {selectedItem.nama} ({selectedItem.asalInstansi})</p>
+              <p><strong className="text-slate-900 dark:text-white">Tanggal masuk:</strong> <time dateTime={selectedItem.createdAt} title="Waktu Indonesia Barat">{formatWib(selectedItem.createdAt)}</time></p>
               <p><strong className="text-slate-900 dark:text-white">Kontak:</strong> {selectedItem.email} &middot; {selectedItem.noHp}</p>
               <p><strong className="text-slate-900 dark:text-white">Alamat:</strong> {selectedItem.alamat}</p>
               <p><strong className="text-slate-900 dark:text-white">Data diminta:</strong> {selectedItem.jenisData}</p>
