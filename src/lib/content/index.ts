@@ -2,6 +2,7 @@ import { revalidatePath, unstable_cache, revalidateTag } from "next/cache";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { faqs, testimonials, type Faq, type Testimonial } from "@/lib/db/schema";
+import { catatGalatKonten } from "./settings";
 
 export * from "./settings";
 
@@ -13,41 +14,49 @@ export * from "./settings";
  * tanpa menunggu masa cache habis.
  */
 
-/** Testimoni yang layak tayang, urut sesuai pengaturan admin. */
-export const ambilTestimoni = unstable_cache(
+const ambilTestimoniTercache = unstable_cache(
   async (): Promise<Testimonial[]> => {
-    try {
-      return await db
-        .select()
-        .from(testimonials)
-        .where(eq(testimonials.isPublished, true))
-        .orderBy(asc(testimonials.sortOrder), asc(testimonials.id));
-    } catch (error) {
-      console.error("Gagal membaca testimoni:", error);
-      return [];
-    }
+    return await db
+      .select()
+      .from(testimonials)
+      .where(eq(testimonials.isPublished, true))
+      .orderBy(asc(testimonials.sortOrder), asc(testimonials.id));
   },
   ["testimoni-tayang"],
   { tags: ["konten"], revalidate: 300 }
 );
 
-/** FAQ yang layak tayang, urut sesuai pengaturan admin. */
-export const ambilFaq = unstable_cache(
+/** Testimoni yang layak tayang, urut sesuai pengaturan admin. */
+export async function ambilTestimoni(): Promise<Testimonial[]> {
+  try {
+    return await ambilTestimoniTercache();
+  } catch (error) {
+    catatGalatKonten("Gagal membaca testimoni", error);
+    return [];
+  }
+}
+
+const ambilFaqTercache = unstable_cache(
   async (): Promise<Faq[]> => {
-    try {
-      return await db
-        .select()
-        .from(faqs)
-        .where(eq(faqs.isPublished, true))
-        .orderBy(asc(faqs.sortOrder), asc(faqs.id));
-    } catch (error) {
-      console.error("Gagal membaca FAQ:", error);
-      return [];
-    }
+    return await db
+      .select()
+      .from(faqs)
+      .where(eq(faqs.isPublished, true))
+      .orderBy(asc(faqs.sortOrder), asc(faqs.id));
   },
   ["faq-tayang"],
   { tags: ["konten"], revalidate: 300 }
 );
+
+/** FAQ yang layak tayang, urut sesuai pengaturan admin. */
+export async function ambilFaq(): Promise<Faq[]> {
+  try {
+    return await ambilFaqTercache();
+  } catch (error) {
+    catatGalatKonten("Gagal membaca FAQ", error);
+    return [];
+  }
+}
 
 /**
  * Dipanggil setelah admin menyimpan perubahan konten.

@@ -75,7 +75,7 @@ export default function RootLayout({
         */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var s=localStorage.getItem(${JSON.stringify(KUNCI_SIMPANAN)});if(!s)return;var p=JSON.parse(s),h=document.documentElement;var m={tebalTeks:"a11y-tebal",tinggiBaris:"a11y-tinggi-baris",jarakHuruf:"a11y-jarak-huruf",fontDisleksia:"a11y-font-disleksia",sorotTautan:"a11y-sorot-tautan",sorotJudul:"a11y-sorot-judul",fokusJelas:"a11y-fokus-jelas",kursorBesar:"a11y-kursor-besar",hentikanGerak:"a11y-diam",sembunyikanGambar:"a11y-sembunyikan-gambar"};for(var k in m){if(p[k])h.classList.add(m[k]);}if(p.warna&&p.warna!=="normal")h.classList.add("a11y-"+p.warna);if(p.ukuranTeks)h.style.setProperty("--a11y-skala-teks",p.ukuranTeks+"%");}catch(e){}})();`,
+            __html: `(function(){try{var s=localStorage.getItem(${JSON.stringify(KUNCI_SIMPANAN)});if(!s)return;var p=JSON.parse(s),h=document.documentElement;var m={tebalTeks:"a11y-tebal",tinggiBaris:"a11y-tinggi-baris",jarakHuruf:"a11y-jarak-huruf",fontDisleksia:"a11y-font-disleksia",sorotTautan:"a11y-sorot-tautan",sorotJudul:"a11y-sorot-judul",fokusJelas:"a11y-fokus-jelas",kursorBesar:"a11y-kursor-besar",hentikanGerak:"a11y-diam",sembunyikanGambar:"a11y-sembunyikan-gambar"};for(var k in m){if(p[k])h.classList.add(m[k]);}if(p.warna&&p.warna!=="normal")h.classList.add("a11y-"+p.warna);if(p.ukuranTeks){h.style.setProperty("--a11y-skala-teks",p.ukuranTeks+"%");h.style.setProperty("--a11y-faktor-teks",String(p.ukuranTeks/100));}}catch(e){}})();`,
           }}
         />
       </head>

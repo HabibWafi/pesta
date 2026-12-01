@@ -240,35 +240,80 @@ export function pengaturanBawaan(): Pengaturan {
   return hasil;
 }
 
+function apakahGalatKoneksiLokal(error: unknown): boolean {
+  if (process.env.NODE_ENV === "production") return false;
+  let saat: unknown = error;
+  for (let i = 0; i < 4 && saat; i += 1) {
+    if (typeof saat === "object") {
+      const rec = saat as { code?: unknown; message?: unknown; cause?: unknown };
+      const kode = typeof rec.code === "string" ? rec.code : "";
+      const pesan = typeof rec.message === "string" ? rec.message : "";
+      if (
+        kode === "ECONNREFUSED" ||
+        kode === "ENOTFOUND" ||
+        kode === "ETIMEDOUT" ||
+        pesan.includes("ECONNREFUSED")
+      ) {
+        return true;
+      }
+      saat = rec.cause;
+    } else {
+      break;
+    }
+  }
+  return false;
+}
+
 /**
- * Membaca seluruh pengaturan, digabung dengan nilai bawaan.
- *
- * Di-cache supaya setiap pengunjung tidak memukul MySQL. Ini penting:
- * Hostinger Business membatasi Entry Process, dan halaman utama adalah
- * halaman yang paling sering dibuka.
+ * Mencatat kegagalan pembacaan konten dari database.
+ * Di lingkungan dev lokal saat MySQL sedang mati (`ECONNREFUSED`), pakai
+ * `console.warn` agar Next.js Dev Overlay tidak memblokir layar dengan overlay
+ * error merah sementara nilai cadangan tetap ditampilkan; di produksi tetap
+ * mencatat lewat `console.error`.
  */
-export const ambilPengaturan = unstable_cache(
+export function catatGalatKonten(konteks: string, error: unknown): void {
+  if (apakahGalatKoneksiLokal(error)) {
+    console.warn(`[dev] ${konteks} (MySQL lokal tidak aktif, memakai nilai bawaan).`);
+    return;
+  }
+  console.error(`${konteks}:`, error);
+}
+
+const ambilPengaturanTercache = unstable_cache(
   async (): Promise<Pengaturan> => {
     const hasil = pengaturanBawaan();
-    try {
-      const baris = await db
-        .select({ key: siteSettings.key, value: siteSettings.value })
-        .from(siteSettings);
-      for (const { key, value } of baris) {
-        if (key in hasil && value !== null) {
-          hasil[key as KunciSetting] = value;
-        }
+    const baris = await db
+      .select({ key: siteSettings.key, value: siteSettings.value })
+      .from(siteSettings);
+    for (const { key, value } of baris) {
+      if (key in hasil && value !== null) {
+        hasil[key as KunciSetting] = value;
       }
-    } catch (error) {
-      // Database bermasalah bukan alasan halaman publik ikut mati.
-      // Tampilkan nilai bawaan, catat kesalahannya.
-      console.error("Gagal membaca site_settings, memakai nilai bawaan:", error);
     }
     return hasil;
   },
   ["site-settings"],
   { tags: ["konten"], revalidate: 300 }
 );
+
+/**
+ * Membaca seluruh pengaturan, digabung dengan nilai bawaan.
+ *
+ * Di-cache supaya setiap pengunjung tidak memukul MySQL. Ini penting:
+ * Hostinger Business membatasi Entry Process, dan halaman utama adalah
+ * halaman yang paling sering dibuka. Penangkapan galat diletakkan di luar
+ * `unstable_cache` agar nilai cadangan tidak ikut tertahan 5 menit saat
+ * MySQL pulih kembali.
+ */
+export async function ambilPengaturan(): Promise<Pengaturan> {
+  try {
+    return await ambilPengaturanTercache();
+  } catch (error) {
+    // Database bermasalah bukan alasan halaman publik ikut mati.
+    catatGalatKonten("Gagal membaca site_settings, memakai nilai bawaan", error);
+    return pengaturanBawaan();
+  }
+}
 
 /** Membaca saklar tampil sebagai boolean. */
 export function aktif(nilai: string | undefined): boolean {

@@ -197,6 +197,7 @@ export function terapkan(p: Pengaturan): void {
   // Ukuran teks lewat properti khusus, bukan kelas - nilainya bertingkat
   // bebas 100-200, bukan beberapa pilihan tetap.
   html.style.setProperty("--a11y-skala-teks", `${p.ukuranTeks}%`);
+  html.style.setProperty("--a11y-faktor-teks", String(p.ukuranTeks / 100));
 }
 
 /** Membaca pengaturan tersimpan, jatuh ke bawaan bila tidak ada atau rusak. */

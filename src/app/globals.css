@@ -31,7 +31,7 @@ body {
   background-color: #f8fafc;
   color: #0f172a;
   font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ==========================================================================
@@ -118,6 +118,41 @@ html.dark textarea {
 html.dark select option {
   background-color: #0f172a !important;
   color: #f8fafc !important;
+}
+
+/* Mode gelap terisolasi untuk pembaca Dokumentasi Sistem (/admin/dokumen) */
+html.dark .admin-dokumen-root .bg-slate-100,
+html.dark .admin-dokumen-root .bg-slate-100\/90 {
+  background-color: #16223e !important;
+  border-color: #263554 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark .admin-dokumen-root code {
+  background-color: #16223e !important;
+  border-color: #2c4066 !important;
+  color: #7dd3fc !important;
+}
+
+html.dark .admin-dokumen-root pre code {
+  background-color: transparent !important;
+  border-color: transparent !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark .admin-dokumen-root .border-slate-200,
+html.dark .admin-dokumen-root .border-slate-200\/80,
+html.dark .admin-dokumen-root .border-slate-200\/90,
+html.dark .admin-dokumen-root .divide-slate-100 > * + * {
+  border-color: #1e293b !important;
+}
+
+html.dark .admin-dokumen-root .text-\[\#0054a6\] {
+  color: #7dd3fc !important;
+}
+
+html.dark .admin-dokumen-root .text-\[\#16794b\] {
+  color: #6ee7b7 !important;
 }
 
 /* Glassmorphism utility */
@@ -216,6 +251,18 @@ html.dark ::-webkit-scrollbar-thumb {
    -------------------------------------------------------------------------- */
 html {
   font-size: var(--a11y-skala-teks, 100%);
+}
+
+/* Fluid Viewport Root Scaling khusus halaman editorial (.pesta-editorial: /pesta & /dashboard).
+   Menjaga proporsi layar penuh seragam pada layar lebar & tinggi (>= 1740x880px,
+   seperti 2560x1600 scale 100%-125% & 4K) tanpa mengubah layar standar,
+   ponsel, beranda lama (/), maupun fitur perbesaran teks Layanan Inklusif. */
+@media (min-width: 1740px) and (min-height: 880px) {
+  html:has(.pesta-editorial) {
+    font-size: calc(
+      clamp(16px, min(0.92vw, 1.72dvh), 22.5px) * var(--a11y-faktor-teks, 1)
+    );
+  }
 }
 
 /* --------------------------------------------------------------------------
@@ -571,3 +618,137 @@ html.a11y-sembunyikan-gambar body img {
 }
 .panel-masuk { animation: panel-masuk 0.25s ease-out both; }
 .latar-masuk { animation: latar-masuk 0.2s ease-out both; }
+
+/* ==========================================================================
+   SISTEM DESAIN EDITORIAL /pesta (TERISOLASI - TIDAK MENGUBAH BERANDA /)
+
+   Mengadopsi ritme layout, transisi lengkung, dan gerak mulus ala landonorris.com
+   namun tetap berakar penuh pada identitas & kewibawaan BPS Kabupaten Musi Rawas:
+   Warm Alabaster (#F6F6F2), Deep Musi Slate-Navy (#141F2E), BPS Cobalt (#0054A6),
+   Agropolitan Emerald (#16794B), dan Warm Amber (#E07A16).
+   ========================================================================== */
+.pesta-editorial {
+  --pesta-alabaster: #f6f6f2;
+  --pesta-paper: #ffffff;
+  --pesta-sage: #eef3ee;
+  --pesta-slate: #141f2e;
+  --pesta-slate-deep: #0e1622;
+  --pesta-cobalt: #0054a6;
+  --pesta-emerald: #16794b;
+  --pesta-amber: #e07a16;
+  --pesta-ink: #131c29;
+  --pesta-muted: #526073;
+  font-family: var(--font-pesta-sans), "Segoe UI", Arial, Helvetica, sans-serif;
+  background-color: var(--pesta-alabaster);
+  color: var(--pesta-ink);
+}
+
+.pesta-display {
+  font-family: var(--font-pesta-sans), "Segoe UI", Arial, sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.pesta-serif {
+  font-family: var(--font-pesta-serif), Georgia, "Times New Roman", serif;
+  letter-spacing: -0.015em;
+}
+
+.pesta-mono {
+  font-family: var(--font-pesta-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tekstur kertas editorial sangat halus */
+.pesta-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+}
+
+/* Animasi gulir huruf halus saat hover (menggunakan transform murni) */
+.pesta-roll-btn .pesta-roll-top {
+  transform: translateY(0%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pesta-roll-btn .pesta-roll-bottom {
+  transform: translateY(115%);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pesta-roll-btn:hover .pesta-roll-top,
+.pesta-roll-btn:focus-visible .pesta-roll-top {
+  transform: translateY(-115%);
+}
+.pesta-roll-btn:hover .pesta-roll-bottom,
+.pesta-roll-btn:focus-visible .pesta-roll-bottom {
+  transform: translateY(0%);
+}
+
+/* Matikan tekstur halus saat mode kontras aksesibilitas menyala */
+html.a11y-kontras-tinggi .pesta-grain,
+html.a11y-kontras-terang .pesta-grain,
+html.a11y-kontras-gelap .pesta-grain {
+  background-image: none !important;
+}
+
+/* Animasi dekoratif compositor-only khusus /pesta (berhenti otomatis pada a11y-diam) */
+@keyframes pesta-float-y {
+  0%, 100% { transform: translate3d(0, 0px, 0); }
+  50%      { transform: translate3d(0, -10px, 0); }
+}
+
+@keyframes pesta-float-alt {
+  0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+  50%      { transform: translate3d(0, 8px, 0) rotate(1.5deg); }
+}
+
+@keyframes pesta-marquee-slide {
+  0%   { transform: translate3d(0%, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes pesta-pulse-ring {
+  0%   { transform: scale(0.95); opacity: 0.65; }
+  70%  { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+@keyframes pesta-eq-bar {
+  0%, 100% { transform: scaleY(0.3); }
+  50%      { transform: scaleY(1); }
+}
+
+.pesta-editorial .pesta-float-slow {
+  animation: pesta-float-y 5.6s ease-in-out infinite;
+}
+
+.pesta-editorial .pesta-float-delayed {
+  animation: pesta-float-alt 6.8s ease-in-out infinite 0.9s;
+}
+
+.pesta-editorial .pesta-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: pesta-marquee-slide 34s linear infinite;
+}
+
+.pesta-editorial .pesta-marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  animation: pesta-marquee-slide 38s linear infinite reverse;
+}
+
+.pesta-editorial .pesta-pulse-ring {
+  animation: pesta-pulse-ring 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.pesta-editorial .pesta-eq-bar {
+  transform-origin: bottom center;
+  animation: pesta-eq-bar 1.1s ease-in-out infinite;
+}
+
+html.a11y-diam .pesta-editorial .pesta-float-slow,
+html.a11y-diam .pesta-editorial .pesta-float-delayed,
+html.a11y-diam .pesta-editorial .pesta-marquee-track,
+html.a11y-diam .pesta-editorial .pesta-marquee-track-reverse,
+html.a11y-diam .pesta-editorial .pesta-pulse-ring,
+html.a11y-diam .pesta-editorial .pesta-eq-bar {
+  animation: none !important;
+}
