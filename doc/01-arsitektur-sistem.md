@@ -29,7 +29,7 @@ ringkasan: "Gambaran menyeluruh arsitektur PeSTa BPS Kabupaten Musi Rawas, tumpu
 | **Framework & Runtime** | **Next.js `16.4.6`** (App Router, Turbopack), **React `19.2.4`** | *Server Components* untuk pemuatan data aman di server, *Route Handlers* API, dan antarmuka reaktif klien. |
 | **Bahasa & Validasi** | **TypeScript `5.x`** (`strict: true`), **Zod `4.6.7`**, `react-hook-form 7.83.0` | Validasi satu sumber kebenaran (*single source of truth*) antara form klien dan API server di `src/lib/schemas/`. |
 | **Basis Data & ORM** | **MySQL 8** (`mysql2 3.23.4`), **Drizzle ORM `0.45.2`**, `drizzle-kit 0.31.10` | 30 tabel relasional, transaksi `SELECT ... FOR UPDATE` untuk antrean *outbox* Beregam, migrasi SQL terkendali. |
-| **Gaya & Tipografi** | **Tailwind CSS `v4`** (`@tailwindcss/postcss`), `Plus Jakarta Sans`, `Playfair Display`, `JetBrains Mono` | Sistem desain editorial PeSTa 2.0 + *Fluid Viewport Scaling* proporsional berbasis `rem`. |
+| **Gaya & Tipografi** | **Tailwind CSS `v4`** (`@tailwindcss/postcss`), `Plus Jakarta Sans`, `Playfair Display`, `JetBrains Mono` | Sistem desain editorial PeSTa + *Fluid Viewport Scaling* proporsional berbasis `rem`. |
 | **Gerak & Visual 3D** | **Framer Motion `12.42.2`** (`LazyMotion strict`), **Three.js `0.187.0`**, **Lenis `1.3.29`** | Panggung 3D WebGL Sinta *depth-parallax*, patung 3D statistik, *horizontal pin scroll*, dan *smooth scrolling* sesuai *refresh rate* monitor. |
 | **Grafik & Pengolahan Aset** | **SVG Murni Buatan Sendiri**, `sharp` (skrip *build-time*) | Grafik bebas *bloat* pihak ketiga, kompresi aset WebP transparan + *depth map* Sinta & karakter FAQ. |
 | **Keamanan & Autentikasi** | `jsonwebtoken 9.0.3`, `bcryptjs 3.0.3`, Node `crypto.timingSafeEqual`, `src/proxy.ts` | Cookie `httpOnly` `pesta_admin_token`, proteksi RBAC (`ADMIN` / `SUPERADMIN`), HMAC *raw body* untuk integrasi worker. |
@@ -86,13 +86,13 @@ flowchart TB
 
 ## 4. Peta Rute Halaman & Isolasi Rute
 
-Salah satu keputusan arsitektur terpenting pada pengembangan PeSTa 2.0 adalah **isolasi total beranda lama (`/`)**. Seluruh pembaruan editorial (`/pesta`, `/dashboard`, `/sinta`, `/admin`) dibangun pada rute dan lingkup gaya terpisah (`.pesta-editorial`) agar layanan produksi pada `/` tidak pernah terdampak regresi.
+Salah satu keputusan arsitektur penting pada PeSTa adalah promosi portal editorial ke rute utama **`/`**, pengalihan permanen rute lama `/pesta` → `/`, serta pengarsipan beranda versi sebelumnya khusus di **`/admin/arsip-beranda`** (hanya dapat diakses administrator yang sudah masuk untuk bahan tinjauan dan evaluasi).
 
 ```mermaid
 flowchart LR
     subgraph Publik["Halaman Publik"]
-        HomeOld["/ (Beranda Asli)\nDipertahankan 100% Utuh"]
-        PestaNew["/pesta (PeSTa 2.0 Editorial)\n8 Seksi, Sinta 3D WebGL, FAQ 3D"]
+        HomeActive["/ (Portal PeSTa Utama)\n8 Seksi, Sinta 3D WebGL, FAQ 3D,\nInklusif Kiri Bawah & Mini Chat Sinta Kanan Bawah"]
+        PestaOld["/pesta (Redirect 308 → /)"]
         Dash["/dashboard\nDashboard Data Terverifikasi + 3D"]
         Sinta["/sinta\nRuang Pelayanan Digital Sinta AI"]
         Info["/about · /contact · /terms"]
@@ -103,17 +103,17 @@ flowchart LR
         AdminDash["/admin/dashboard\nKPI 4 Kanal & Jadwal ViDCon"]
         Antrean["/admin/vidcon · /admin/permintaan-data\n/admin/pengaduan · /admin/contact"]
         Kelola["/admin/data · /admin/analytics\n/admin/konten · /admin/beregam"]
-        Sistem["/admin/users (SUPERADMIN)\n+ Rencana: /admin/dokumen"]
+        Sistem["/admin/users · /admin/dokumen\n/admin/arsip-beranda (Khusus Admin)"]
     end
 
-    subgraph API["52 Route Handler (/api/*)"]
+    subgraph API["53 Route Handler (/api/*)"]
         APIPub["Publik: /api/vidcon, /api/permintaan-data,\n/api/pengaduan, /api/contact, /api/track,\n/api/data/datasets/*"]
         APIAuth["Auth: /api/auth/login, logout, me"]
-        APIAdm["Admin: /api/admin/* (29 rute)"]
+        APIAdm["Admin: /api/admin/* (30 rute)"]
         APIBrg["Worker: /api/beregam/* (12 rute)"]
     end
 
-    PestaNew --> APIPub
+    HomeActive --> APIPub
     Dash --> APIPub
     Sinta --> APIPub
     Login --> APIAuth
@@ -192,7 +192,7 @@ c:\Aplikasi\PeSTa\
     ├── proxy.ts                 # Guard sisi server Next.js 16 untuk /admin/*
     ├── app/                     # Halaman publik, panel admin, & 52 API Route Handlers
     ├── components/
-    │   ├── pesta/               # 19 komponen editorial PeSTa 2.0 & panggung WebGL 3D
+    │   ├── pesta/               # 19 komponen editorial PeSTa & panggung WebGL 3D
     │   ├── sinta/               # 3 komponen Ruang Pelayanan Digital Sinta AI
     │   ├── admin/               # AdminShell, LonengNotifikasi, GrafikBulanan
     │   ├── modals/              # VidconModal, PermintaanDataModal, PengaduanModal

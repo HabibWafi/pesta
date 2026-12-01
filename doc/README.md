@@ -6,7 +6,7 @@ urutan: 0
 versi: "v16.1"
 status: "Terverifikasi"
 terakhir_diperbarui: "2026-11-29"
-ringkasan: "Peta induk seluruh dokumen perancangan, arsitektur sistem, skema basis data, implementasi antarmuka PeSTa 2.0, Ruang Sinta AI, serta riwayat pengembangan v1–v16.1 yang disiapkan agar dapat diakses melalui panel admin."
+ringkasan: "Peta induk seluruh dokumen perancangan, arsitektur sistem, skema basis data, implementasi antarmuka PeSTa, Ruang Sinta AI, serta riwayat pengembangan v1–v16.1 yang disiapkan agar dapat diakses melalui panel admin."
 ---
 
 # Dokumentasi Perancangan & Implementasi Web PeSTa
@@ -22,7 +22,7 @@ Folder `doc/` ini menghimpun dokumentasi lengkap mengenai bagaimana portal **PeS
 | :---: | --- | --- | --- |
 | 01 | [`01-arsitektur-sistem.md`](./01-arsitektur-sistem.md) | Arsitektur | Visi sistem, tumpukan teknologi aktual (`Next.js 16.4.6` + `React 19` + `Drizzle ORM` + `MySQL`), topologi *hybrid* Hostinger × PC Kantor, peta rute, lapisan keamanan, dan struktur direktori. |
 | 02 | [`02-basis-data-dan-api.md`](./02-basis-data-dan-api.md) | Data & Backend | Kebijakan waktu UTC/WIB, diagram ERD 30 tabel MySQL (10 inti PeSTa + 20 Beregam/Dashboard/AI), alur kurasi publikasi data, inventaris 52 endpoint API, dan prosedur migrasi SQL. |
-| 03 | [`03-perancangan-uiux-pesta-editorial.md`](./03-perancangan-uiux-pesta-editorial.md) | UI/UX & Frontend | Sistem desain editorial PeSTa 2.0 (`/pesta`), 8 seksi naratif, transisi *Lenis* + *Sticky Curtain* + *Horizontal Pin*, pipeline aset 3D Sinta & Penanya FAQ (`sharp` + `Three.js r187`), serta *Fluid Viewport Scaling* lintas skala `100%–150%` & aksesibilitas. |
+| 03 | [`03-perancangan-uiux-pesta-editorial.md`](./03-perancangan-uiux-pesta-editorial.md) | UI/UX & Frontend | Sistem desain editorial PeSTa (`/pesta`), 8 seksi naratif, transisi *Lenis* + *Sticky Curtain* + *Horizontal Pin*, pipeline aset 3D Sinta & Penanya FAQ (`sharp` + `Three.js r187`), serta *Fluid Viewport Scaling* lintas skala `100%–150%` & aksesibilitas. |
 | 04 | [`04-perancangan-dashboard-dan-admin.md`](./04-perancangan-dashboard-dan-admin.md) | UI/UX & Frontend | Implementasi `/dashboard` (Patung 3D, Bento KPI, Piramida/Donut Demografi, `DataChart` SVG murni, ekspor CSV aman), redesain `/admin/login`, `AdminShell`, *Dashboard Admin High-Signal*, serta cetak biru integrasi menu pembaca `doc/` di `/admin`. |
 | 05 | [`05-perancangan-ruang-sinta-ai.md`](./05-perancangan-ruang-sinta-ai.md) | Sinta AI | Desain UX **“Satu Suara Sinta”** (`/sinta`), diagram siklus bicara Sinta 3D ↔ meja chat, katalog 14 layanan resmi (PeSTa, BPS Musi Rawas, BPS Pusat RI), mesin ketik bertahap adaptif, layanan *on-demand*, auto-fokus ketik langsung, dan arsitektur pagar siap-LLM. |
 | 06 | [`06-riwayat-pengembangan-dan-pengujian.md`](./06-riwayat-pengembangan-dan-pengujian.md) | Riwayat & QA | Lini masa kronologis kegiatan & pengembangan (**v1 hingga v16.1**), catatan insiden teknis beserta akar masalah & solusinya, matriks pengujian otomatis & visual, serta panduan pemeliharaan & *deploy*. |

@@ -77,7 +77,7 @@ export default function NavbarEditorial({
         <div className="flex items-center justify-between gap-4">
           {/* Merek PeSTa */}
           <Link
-            href="/pesta"
+            href="/"
             className="flex items-center gap-3 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0054a6] rounded-xl"
           >
             <div className="relative w-9 h-9 rounded-xl bg-white border border-slate-200 shadow-xs overflow-hidden flex items-center justify-center p-0.5 transition-transform group-hover:scale-105">

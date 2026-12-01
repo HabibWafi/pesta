@@ -195,7 +195,7 @@ export default function AdminLoginPage() {
         {/* Baris Navigasi Atas */}
         <div className="relative z-10 flex items-center justify-between gap-3">
           <Link
-            href="/pesta"
+            href="/"
             className="inline-flex min-h-10 items-center gap-2 rounded-full border border-slate-200/90 bg-[#ffffff] px-4 text-xs font-bold text-[#334155] shadow-xs hover:border-[#0054a6]/40 hover:text-[#0054a6] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -203,7 +203,7 @@ export default function AdminLoginPage() {
           </Link>
 
           <span className="pesta-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#526073]">
-            PeSTa v2.0
+            PeSTa
           </span>
         </div>
 

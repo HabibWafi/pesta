@@ -1,17 +1,17 @@
 ---
 id: "03-perancangan-uiux-pesta-editorial"
-judul: "Perancangan & Implementasi Portal Editorial PeSTa 2.0 (/pesta), Visual 3D, & Responsivitas Lintas Skala"
+judul: "Perancangan & Implementasi Portal Editorial PeSTa (/pesta), Visual 3D, & Responsivitas Lintas Skala"
 kategori: "UI/UX & Frontend"
 urutan: 3
 versi: "v16.1"
 status: "Terverifikasi"
 terakhir_diperbarui: "2026-11-29"
-ringkasan: "Sistem desain editorial PeSTa 2.0 (/pesta), struktur 8 seksi naratif, mekanisme gerak Lenis & Horizontal Pin, pipeline aset 3D Sinta WebGL serta Penanya FAQ 3D, dan rekayasa Fluid Viewport Scaling lintas resolusi & skala 100%–150%."
+ringkasan: "Sistem desain editorial PeSTa (/pesta), struktur 8 seksi naratif, mekanisme gerak Lenis & Horizontal Pin, pipeline aset 3D Sinta WebGL serta Penanya FAQ 3D, dan rekayasa Fluid Viewport Scaling lintas resolusi & skala 100%–150%."
 ---
 
-# 03 · Perancangan & Implementasi Portal Editorial PeSTa 2.0 (`/pesta`), Visual 3D, & Responsivitas Lintas Skala
+# 03 · Perancangan & Implementasi Portal Editorial PeSTa (`/pesta`), Visual 3D, & Responsivitas Lintas Skala
 
-## 1. Sistem Desain Editorial PeSTa 2.0
+## 1. Sistem Desain Editorial PeSTa
 
 Portal editorial `/pesta` dirancang ulang dari nol dengan bahasa visual **editorial publik modern** yang hangat, berwibawa, dan jauh dari kesan templat pemerintah yang kaku. Seluruh gayanya diisolasi melalui kelas pembungkus `.pesta-editorial` sehingga **beranda lama (`/`) tetap utuh 100%**.
 

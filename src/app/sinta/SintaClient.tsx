@@ -454,7 +454,7 @@ export default function SintaClient({
               {/* Kiri: Kembali & Identitas Ruang */}
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <Link
-                  href="/pesta"
+                  href="/"
                   className="inline-flex min-h-10 items-center gap-1.5 px-3 rounded-full border border-slate-200 bg-[#f6f6f2] hover:bg-white hover:border-[#0054a6]/40 text-xs font-bold text-[#131c29] transition-colors shrink-0"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
@@ -752,8 +752,8 @@ export default function SintaClient({
                 )}
               </AnimatePresence>
 
-              {/* COMPOSER INPUT PESAN + CHIP SARAN CEPAT (AMAN DARI TOMBOL FLOATING INKLUSIF) */}
-              <div className="shrink-0 border-t border-slate-200/80 bg-[#fafaf8] pl-3.5 sm:pl-5 py-3 pr-16 sm:pr-16 min-[1800px]:pr-5 space-y-2.5">
+              {/* COMPOSER INPUT PESAN + CHIP SARAN CEPAT (AMAN DARI TOMBOL FLOATING INKLUSIF DI KIRI BAWAH PADA PONSEL) */}
+              <div className="shrink-0 border-t border-slate-200/80 bg-[#fafaf8] pl-16 lg:pl-5 pr-3.5 sm:pr-5 py-3 space-y-2.5">
                 {/* Bar Saran Cepat Geser Horizontal */}
                 <div
                   className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
