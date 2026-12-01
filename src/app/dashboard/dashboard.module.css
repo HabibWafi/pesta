@@ -2,20 +2,20 @@
   color-scheme: light;
 }
 
-/* Dashboard tetap cerah saat tema halaman PESTA lain sedang gelap. */
+/* Dashboard tetap terang & bersih terbaca saat preferensi html.dark aktif. */
 :global(html.dark) .root :is(input, select, textarea, option) {
   background-color: #ffffff !important;
-  color: #0f172a !important;
+  color: #131c29 !important;
   border-color: #cbd5e1 !important;
 }
 
 :global(html.dark) .root table thead {
-  background-color: #f1f5f9 !important;
+  background-color: #f4f5f2 !important;
   border-color: #e2e8f0 !important;
 }
 
 :global(html.dark) .root table thead th {
-  color: #334155 !important;
+  color: #526073 !important;
 }
 
 :global(html.dark) .root table tbody tr,
@@ -24,5 +24,5 @@
 }
 
 :global(html.dark) .root table tbody tr:hover {
-  background-color: #f0f9ff !important;
+  background-color: #f6f9fc !important;
 }

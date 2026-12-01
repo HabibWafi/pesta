@@ -2,36 +2,51 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Bell, CheckCircle2 } from "lucide-react";
+import { ArrowRight, Bell, CheckCircle2 } from "lucide-react";
 
-interface Rincian {
+export interface RincianNotifikasi {
   label: string;
   jumlah: number;
   href: string;
 }
 
 /**
- * Lonceng "ada yang perlu ditangani" di header admin.
+ * Lonceng "hal yang perlu ditangani" di header admin.
  *
- * Polling ringan tiap 60 detik - endpointnya hanya mengembalikan tiga angka
- * hasil COUNT, bukan isi datanya. Sengaja tidak memakai SSE atau WebSocket:
- * Hostinger Business membatasi Entry Process, dan tiap koneksi terbuka
- * memakan jatah itu. Pertimbangan yang sama berlaku untuk inbox Beregam nanti.
+ * Polling ringan tiap 60 detik hanya mengambil angka COUNT (bukan isi data).
+ * Sekaligus meneruskan rincian ke AdminShell agar sidebar menampilkan lencana
+ * jumlah antrean per menu tanpa polling tambahan.
  */
-export default function LonengNotifikasi({ gelap }: { gelap: boolean }) {
+export default function LonengNotifikasi({
+  gelap,
+  onUpdateRincian,
+}: {
+  gelap: boolean;
+  onUpdateRincian?: (rincian: RincianNotifikasi[]) => void;
+}) {
   const [total, setTotal] = useState(0);
-  const [rincian, setRincian] = useState<Rincian[]>([]);
+  const [rincian, setRincian] = useState<RincianNotifikasi[]>([]);
   const [buka, setBuka] = useState(false);
   const wadah = useRef<HTMLDivElement>(null);
+  const callbackRef = useRef(onUpdateRincian);
+
+  useEffect(() => {
+    callbackRef.current = onUpdateRincian;
+  }, [onUpdateRincian]);
 
   const ambil = useCallback(async () => {
     try {
       const res = await fetch("/api/admin/notifikasi");
       if (!res.ok) return;
-      const json = await res.json();
-      if (json.success) {
-        setTotal(json.total);
+      const json = (await res.json()) as {
+        success?: boolean;
+        total?: number;
+        rincian?: RincianNotifikasi[];
+      };
+      if (json.success && Array.isArray(json.rincian)) {
+        setTotal(json.total ?? 0);
         setRincian(json.rincian);
+        callbackRef.current?.(json.rincian);
       }
     } catch {
       // Gagal memuat notifikasi tidak boleh mengganggu pekerjaan petugas.
@@ -39,12 +54,20 @@ export default function LonengNotifikasi({ gelap }: { gelap: boolean }) {
   }, []);
 
   useEffect(() => {
-    void ambil();
-    const timer = window.setInterval(() => void ambil(), 60_000);
-    return () => window.clearInterval(timer);
+    let aktif = true;
+    const jalankan = () => {
+      if (aktif) void ambil();
+    };
+    const awal = window.setTimeout(jalankan, 0);
+    const timer = window.setInterval(jalankan, 60_000);
+    return () => {
+      aktif = false;
+      window.clearTimeout(awal);
+      window.clearInterval(timer);
+    };
   }, [ambil]);
 
-  // Tutup saat mengklik di luar panel.
+  // Tutup saat mengklik di luar panel atau menekan Escape.
   useEffect(() => {
     if (!buka) return;
     const luar = (e: MouseEvent) => {
@@ -61,24 +84,27 @@ export default function LonengNotifikasi({ gelap }: { gelap: boolean }) {
     };
   }, [buka]);
 
+  const aktifItem = rincian.filter((r) => r.jumlah > 0);
+
   return (
     <div className="relative" ref={wadah}>
       <button
-        onClick={() => setBuka(!buka)}
+        type="button"
+        onClick={() => setBuka((v) => !v)}
         aria-label={
           total > 0 ? `Notifikasi, ${total} hal perlu ditangani` : "Notifikasi, tidak ada yang baru"
         }
         aria-expanded={buka}
-        className={`relative p-2 rounded-2xl border transition-all ${
+        className={`relative inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
           gelap
-            ? "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"
-            : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
+            ? "border-white/12 bg-white/[0.06] text-slate-200 hover:bg-white/[0.12]"
+            : "border-slate-200/90 bg-white text-[#334155] hover:border-[#0054a6]/40 hover:text-[#0054a6]"
         }`}
-        title="Hal yang perlu ditangani"
+        title="Antrean perlu ditangani"
       >
-        <Bell className="w-4 h-4" />
+        <Bell className="h-4 w-4" />
         {total > 0 && (
-          <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+          <span className="pesta-mono absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#e07a16] px-1 text-[10px] font-extrabold text-white shadow-xs">
             {total > 99 ? "99+" : total}
           </span>
         )}
@@ -86,45 +112,53 @@ export default function LonengNotifikasi({ gelap }: { gelap: boolean }) {
 
       {buka && (
         <div
-          className={`absolute right-0 mt-2 w-72 rounded-2xl border shadow-xl z-50 overflow-hidden ${
-            gelap ? "bg-slate-900 border-slate-700" : "bg-white border-slate-200"
+          className={`absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-2xl border shadow-2xl ${
+            gelap
+              ? "border-white/12 bg-[#141f2e] text-slate-100"
+              : "border-slate-200/90 bg-white text-[#131c29]"
           }`}
         >
           <div
-            className={`px-4 py-2.5 border-b text-xs font-bold ${
-              gelap ? "border-slate-800 text-white" : "border-slate-100 text-slate-900"
+            className={`flex items-center justify-between border-b px-4 py-3 ${
+              gelap ? "border-white/10" : "border-slate-100"
             }`}
           >
-            Perlu Ditangani
+            <span className="text-xs font-extrabold">Perlu Ditangani</span>
+            <span className="pesta-mono text-[10px] font-semibold text-[#526073] dark:text-slate-400">
+              {total} antrean
+            </span>
           </div>
 
           {total === 0 ? (
-            <div className="px-4 py-6 flex flex-col items-center gap-2 text-center">
-              <CheckCircle2 className="w-8 h-8 text-emerald-500" />
-              <p className={`text-xs ${gelap ? "text-slate-400" : "text-slate-500"}`}>
-                Semua sudah ditangani.
+            <div className="flex flex-col items-center gap-2 px-4 py-7 text-center">
+              <CheckCircle2 className="h-7 w-7 text-[#16794b]" />
+              <p className={`text-xs font-medium ${gelap ? "text-slate-300" : "text-[#526073]"}`}>
+                Semua permohonan &amp; pesan sudah ditangani.
               </p>
             </div>
           ) : (
-            <ul className={gelap ? "divide-y divide-slate-800" : "divide-y divide-slate-100"}>
-              {rincian
-                .filter((r) => r.jumlah > 0)
-                .map((r) => (
-                  <li key={r.href}>
-                    <Link
-                      href={r.href}
-                      onClick={() => setBuka(false)}
-                      className={`flex items-center justify-between gap-3 px-4 py-3 text-xs transition-colors ${
-                        gelap ? "hover:bg-slate-800 text-slate-200" : "hover:bg-slate-50 text-slate-700"
-                      }`}
-                    >
-                      <span>{r.label}</span>
-                      <span className="shrink-0 min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold flex items-center justify-center">
+            <ul className={gelap ? "divide-y divide-white/10" : "divide-y divide-slate-100"}>
+              {aktifItem.map((r) => (
+                <li key={r.href}>
+                  <Link
+                    href={r.href}
+                    onClick={() => setBuka(false)}
+                    className={`group flex items-center justify-between gap-3 px-4 py-3 text-xs transition-colors ${
+                      gelap
+                        ? "text-slate-200 hover:bg-white/[0.06]"
+                        : "text-[#334155] hover:bg-[#f6f6f2]"
+                    }`}
+                  >
+                    <span className="font-semibold">{r.label}</span>
+                    <span className="flex items-center gap-1.5 shrink-0">
+                      <span className="pesta-mono flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-[#e07a16] px-1.5 text-[10px] font-extrabold text-white">
                         {r.jumlah}
                       </span>
-                    </Link>
-                  </li>
-                ))}
+                      <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </Link>
+                </li>
+              ))}
             </ul>
           )}
         </div>

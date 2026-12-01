@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -103,12 +103,27 @@ export default function PermintaanDataModal({ isOpen, onClose }: PermintaanDataM
     }
   };
 
+  // Tutup modal saat tombol Escape ditekan
+  useEffect(() => {
+    if (!isOpen) return;
+    const padaTombol = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", padaTombol);
+    return () => window.removeEventListener("keydown", padaTombol);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
     <AnimatePresence>
       {/* overflow-y-auto di sini, BUKAN items-center - lihat catatan di VidconModal.tsx untuk alasannya. */}
-      <div className="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6">
+      <div
+        onClick={(e) => {
+          if (e.target === e.currentTarget) onClose();
+        }}
+        className="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-6"
+      >
         {/* Backdrop */}
         <motion.div
           initial={{ opacity: 0 }}
@@ -118,10 +133,19 @@ export default function PermintaanDataModal({ isOpen, onClose }: PermintaanDataM
           className="fixed inset-0 bg-slate-900/60 backdrop-blur-md"
         />
 
-        {/* Pemusat sesungguhnya - aman digulung karena bukan dia wadah gulirnya. */}
-        <div className="relative flex min-h-full items-center justify-center">
+        {/* Pemusat sesungguhnya - klik area kosong di luar kartu ikut menutup modal. */}
+        <div
+          onClick={(e) => {
+            if (e.target === e.currentTarget) onClose();
+          }}
+          className="relative flex min-h-full items-center justify-center"
+        >
         {/* Modal Card */}
         <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Permintaan Data Statistik"
+          onClick={(e) => e.stopPropagation()}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}

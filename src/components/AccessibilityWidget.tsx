@@ -144,6 +144,13 @@ export default function AccessibilityWidget() {
     return () => window.removeEventListener("keydown", padaTombol);
   }, [terbuka]);
 
+  // --- Pemicu eksternal (dipakai demo interaktif layanan inklusif) ---------
+  useEffect(() => {
+    const buka = () => setTerbuka(true);
+    window.addEventListener("pesta:buka-aksesibilitas", buka);
+    return () => window.removeEventListener("pesta:buka-aksesibilitas", buka);
+  }, []);
+
   // --- pembaca layar -------------------------------------------------------
   const hentikanBaca = useCallback(() => {
     window.speechSynthesis?.cancel();
@@ -289,17 +296,18 @@ export default function AccessibilityWidget() {
         Lompat ke konten utama
       </a>
 
-      {/* Tombol mengambang */}
-      <div className="fixed bottom-6 left-6 z-40 a11y-panel">
+      {/* Tombol mengambang — pojok kanan bawah ringkas pada ponsel & laptop (< 1800px) agar tidak menimpa teks/KPI/sidebar kiri; tampil penuh dengan label di gutter kiri pada layar lebar >= 1800px */}
+      <div className="fixed bottom-4 right-4 min-[1800px]:bottom-6 min-[1800px]:left-6 min-[1800px]:right-auto z-40 a11y-panel">
         <button
           ref={pemicuRef}
           onClick={() => setTerbuka((v) => !v)}
-          className="relative p-3.5 rounded-full shadow-2xl flex items-center gap-2 font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/40 ring-4 ring-indigo-500/20 transition-transform duration-150 hover:scale-[1.06] active:scale-95"
+          title="Layanan Inklusif (Aksesibilitas)"
+          className="relative p-3 min-[1800px]:p-3.5 rounded-full shadow-2xl flex items-center gap-2 font-bold text-xs bg-indigo-600 hover:bg-indigo-700 text-white shadow-indigo-600/40 ring-4 ring-indigo-500/20 transition-transform duration-150 hover:scale-[1.06] active:scale-95"
           aria-label="Buka menu aksesibilitas"
           aria-expanded={terbuka}
         >
-          <Accessibility className="w-6 h-6" />
-          <span className="hidden sm:inline font-extrabold pr-1">Layanan Inklusif</span>
+          <Accessibility className="w-5 h-5 min-[1800px]:w-6 min-[1800px]:h-6" />
+          <span className="hidden min-[1800px]:inline font-extrabold pr-1">Layanan Inklusif</span>
           {jumlahAktif > 0 && (
             <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-amber-400 text-[10px] font-extrabold text-slate-900 flex items-center justify-center">
               {jumlahAktif}
