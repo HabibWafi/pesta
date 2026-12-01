@@ -10,6 +10,7 @@ import HeroEditorial, {
 } from "@/components/pesta/HeroEditorial";
 import FooterEditorial from "@/components/pesta/FooterEditorial";
 import SmoothScrollProvider from "@/components/pesta/SmoothScrollProvider";
+import type { IndikatorSintaRingkas } from "@/lib/sinta-ui/panduan-ruang";
 import {
   FloatingChapterRail,
   StickyCurtainTrack,
@@ -54,9 +55,14 @@ const AccessibilityWidget = dynamic(
   () => import("@/components/AccessibilityWidget"),
   { ssr: false }
 );
+const FloatingSintaWidget = dynamic(
+  () => import("@/components/sinta/FloatingSintaWidget"),
+  { ssr: false }
+);
 
 export interface KontenPestaEditorial extends KontenLanding {
   sorotanIndikator: SorotanIndikatorHero[];
+  katalogIndikator?: IndikatorSintaRingkas[];
 }
 
 export default function PestaEditorialClient({
@@ -217,6 +223,21 @@ export default function PestaEditorialClient({
         </main>
 
         <AccessibilityWidget />
+        <FloatingSintaWidget
+          katalogIndikator={konten.katalogIndikator ?? []}
+          tampilDashboard={konten.tampilDashboard}
+          tampilSinta={konten.tampilSinta}
+          tahunSkd={konten.tahunSkd}
+          pengaturan={{
+            jamLayanan: pengaturan["kontak.jam_layanan"],
+            alamat: pengaturan["kontak.alamat"],
+            email: pengaturan["kontak.email"],
+            telepon: pengaturan["kontak.telepon"],
+          }}
+          onOpenVidcon={() => setVidconOpen(true)}
+          onOpenPermintaanData={() => setPermintaanDataOpen(true)}
+          onOpenPengaduan={() => setPengaduanOpen(true)}
+        />
         <FooterEditorial
           tampilDashboard={konten.tampilDashboard}
           tampilFaq={tampilFaqAktif}

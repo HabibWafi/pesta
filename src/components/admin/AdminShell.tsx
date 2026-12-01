@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import {
+  Archive,
   BarChart3,
   BookOpen,
   Bot,
@@ -75,6 +76,7 @@ const KELOMPOK_NAV: NavGroup[] = [
     items: [
       { name: "Akun Administrator", href: "/admin/users", icon: ShieldCheck },
       { name: "Dokumentasi Sistem", href: "/admin/dokumen", icon: BookOpen },
+      { name: "Arsip Beranda Lama", href: "/admin/arsip-beranda", icon: Archive },
     ],
   },
 ];
@@ -91,6 +93,7 @@ const JUDUL_HALAMAN: Record<string, string> = {
   "/admin/beregam": "Bot WhatsApp Beregam",
   "/admin/users": "Akun Administrator",
   "/admin/dokumen": "Dokumentasi Sistem",
+  "/admin/arsip-beranda": "Arsip Beranda Lama",
 };
 
 function inisialNama(nama: string | undefined): string {
@@ -103,7 +106,10 @@ function inisialNama(nama: string | undefined): string {
 export default function AdminShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const adalahHalamanBebas = pathname === "/admin/login" || pathname === "/admin";
+  const adalahHalamanBebas =
+    pathname === "/admin/login" ||
+    pathname === "/admin" ||
+    pathname === "/admin/arsip-beranda";
 
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
   const [authSelesai, setAuthSelesai] = useState(false);
@@ -114,7 +120,10 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
 
   // Sinkronkan preferensi tema tersimpan saat masuk area panel admin
   useEffect(() => {
-    if (adalahHalamanBebas) return;
+    if (adalahHalamanBebas) {
+      document.documentElement.classList.remove("dark");
+      return;
+    }
     const savedTheme =
       (window.localStorage.getItem("pesta_admin_theme") as "light" | "dark" | null) || "light";
     document.documentElement.classList.toggle("dark", savedTheme === "dark");
@@ -398,7 +407,7 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
           </div>
           {!isCollapsed ? (
             <p className="pesta-mono text-[10px] text-slate-400">
-              BPS MUSI RAWAS · PESTA 2.0
+              BPS MUSI RAWAS · PESTA
             </p>
           ) : (
             <span className="pesta-mono text-[9px] font-bold text-slate-400">1605</span>

@@ -129,11 +129,11 @@ export default function HeroEditorial({
       <AmbientBlueprintDecor
         tema="terang"
         labelKiri="MUARA BELITI · 03°13'S 102°57'E"
-        labelKanan="PESTA 2.0 · BPS KAB. MUSI RAWAS"
+        labelKanan="PESTA · BPS KAB. MUSI RAWAS"
         topOffsetClassName="pt-20 sm:pt-[84px]"
       />
 
-      <div className="relative z-10 max-w-[85rem] mx-auto px-5 sm:px-8 pt-24 sm:pt-24 lg:pt-24 pb-10 sm:pb-12 lg:pb-8 lg:min-h-[100dvh] flex flex-col justify-between gap-6">
+      <div className="relative z-10 max-w-[85rem] mx-auto px-5 sm:px-8 pt-24 sm:pt-24 lg:pt-24 pb-20 sm:pb-20 lg:pb-[4.75rem] min-[1800px]:pb-10 lg:min-h-[100dvh] flex flex-col justify-between gap-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center my-auto">
           {/* KOLOM KIRI: Tipografi + Grid Tombol Aksi Setara Ukuran */}
           <div className="lg:col-span-6 space-y-5 text-center lg:text-left">
@@ -150,7 +150,7 @@ export default function HeroEditorial({
               </span>
               <span className="text-[11px] sm:text-xs font-semibold tracking-wide text-slate-700 whitespace-nowrap">
                 <TypewriterText
-                  text="BPS Kabupaten Musi Rawas · Portal PeSTa 2.0"
+                  text="BPS Kabupaten Musi Rawas · Portal PeSTa"
                   kecepatanMs={24}
                   tundaMs={100}
                 />

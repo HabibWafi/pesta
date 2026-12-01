@@ -45,7 +45,7 @@ flowchart TD
         G1["Utama: /admin/dashboard"]
         G2["Layanan Masuk: /admin/vidcon · /admin/permintaan-data · /admin/pengaduan · /admin/contact"]
         G3["Data & Publikasi: /admin/data · /admin/analytics · /admin/konten · /admin/beregam"]
-        G4["Sistem: /admin/users (SUPERADMIN) · /admin/dokumen"]
+        G4["Sistem: /admin/users · /admin/dokumen · /admin/arsip-beranda"]
     end
 
     L --> P --> SHELL

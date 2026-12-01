@@ -650,7 +650,7 @@ export default function DashboardClient({
           <div className="mx-auto flex max-w-[85rem] items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
             <div className="flex items-center gap-3.5 min-w-0">
               <Link
-                href="/pesta"
+                href="/"
                 className="flex items-center gap-3 group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0054a6] rounded-xl"
               >
                 <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-0.5 shadow-xs transition-transform group-hover:scale-105">
@@ -685,7 +685,7 @@ export default function DashboardClient({
               className="hidden lg:flex items-center gap-1 rounded-full border border-slate-200/90 bg-white px-1.5 py-1 shadow-xs"
             >
               <Link
-                href="/pesta"
+                href="/"
                 className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#526073] hover:text-[#0054a6] transition-colors"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -719,7 +719,7 @@ export default function DashboardClient({
             {/* Lencana Terverifikasi & Pintasan */}
             <div className="flex items-center gap-2">
               <Link
-                href="/pesta"
+                href="/"
                 className="lg:hidden inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-[#131c29]"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -1573,7 +1573,7 @@ export default function DashboardClient({
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
-              <Link href="/pesta" className="hover:text-white transition-colors">
+              <Link href="/" className="hover:text-white transition-colors">
                 Portal PeSTa
               </Link>
               <Link href="/" className="hover:text-white transition-colors">

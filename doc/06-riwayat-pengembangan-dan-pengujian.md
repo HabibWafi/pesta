@@ -11,7 +11,7 @@ ringkasan: "Kronologi lengkap seluruh kegiatan perancangan dan implementasi PeST
 
 # 06 · Log Kegiatan Pengembangan (v1–v16.1), Insiden & Solusi, serta Matriks Pengujian
 
-## 1. Lini Masa Evolusi Pengembangan PeSTa 2.0
+## 1. Lini Masa Evolusi Pengembangan PeSTa
 
 ```mermaid
 flowchart LR
@@ -42,6 +42,8 @@ flowchart LR
 | **v15** | Perancangan & pembangunan antarmuka **Ruang Pelayanan Statistik Digital Sinta AI (`/sinta`)**: panggung Ruang PST 3D reaktif, katalog 14 layanan resmi + laci Direktori Layanan, pemuatan indikator nyata MySQL, dan keterhubungan langsung ke 3 modal PeSTa. | `src/app/sinta/layout.tsx`, `page.tsx`, `SintaClient.tsx`, `SintaPanggungRuang.tsx`, `SintaDirektoriDrawer.tsx`, `katalog-layanan.ts`, `panduan-ruang.ts` |
 | **v16** | Transformasi UX **“Satu Suara Sinta”**: efek ketik bertahap adaptif (`useKetikSinta`), penghapusan sambutan ganda di meja kanan, penyusutan balon sambutan menjadi lencana bicara aktif, kontrol jawaban panjang (`Tampilkan semua`, `Salin`, `Ringkas/Lihat lengkap`), serta *smart auto-scroll*. | `ketik-bertahap.ts`, `GelembungJawabanSinta.tsx`, `SintaPanggungRuang.tsx`, `SintaClient.tsx`, `panduan-ruang.ts` |
 | **v16.1** | Penyempurnaan kartu layanan **on-demand** (`Lihat X layanan terkait ▾` & respon chat minta layanan agar tampilan tetap lega), **auto-fokus + ketik langsung** tanpa klik kotak input, serta penyelarasan animasi *smart auto-scroll*. | `panduan-ruang.ts`, `GelembungJawabanSinta.tsx`, `SintaClient.tsx` |
+| **v17** | Penyiapan folder `doc/` (7 dokumen Markdown + 13 diagram Mermaid), pratinjau langsung terproteksi `/admin/dokumen`, pembersihan label `Pratinjau UI/UX` & tanda `—`, serta perbaikan guard `e.key` untuk event *autofill* Chrome/Edge. | `doc/*`, `src/lib/dokumen.ts`, `api/admin/dokumen/route.ts`, `admin/dokumen/page.tsx`, `MermaidDiagramView.tsx`, `MarkdownDokumenViewer.tsx` |
+| **v18** | Promosi portal editorial ke rute utama `/`, pengarsipan beranda lama khusus admin di `/admin/arsip-beranda`, redirect 308 `/pesta` → `/`, penghapusan istilah `PeSTa`, pemindahan permanen tombol `Layanan Inklusif` ke kiri bawah, penambahan chatbot mini `FloatingSintaWidget` di kanan bawah, serta penambalan 7 kerentanan Hostinger (`mysql2@3.26.0`, `cross-spawn@7.1.2`, `flatted@3.5.0`, `npm audit` = 0). | `src/app/page.tsx`, `src/app/pesta/page.tsx`, `src/app/admin/arsip-beranda/page.tsx`, `AccessibilityWidget.tsx`, `FloatingSintaWidget.tsx`, `AdminShell.tsx`, `package.json`, `package-lock.json` |
 
 ---
 
